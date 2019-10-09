@@ -35,7 +35,7 @@ telemetry.update();
 # Servos
  - Servos (Class `Servo` or `CRServo`) can either be a 180, limited rotation servo or a continuous rotation servo. Normally, you declare a limited rotation servo (black head) as a `Servo` and a continuous rotation servo (white head) as a `CRServo`. REV Smart Robot Servos can be used as either and should be programmed according to their use case.
 
-### Property declaration:
+### Declaration
 ```java
 // private Servo <variable_name>;
 private Servo servo;
@@ -46,7 +46,7 @@ private CRServo crServo;
 public void init() { ...
 ```
 
-### Initialization:
+### Initialization
 ```java
 public void init() {
 ...
@@ -58,17 +58,75 @@ public void init() {
 }
 ```
 
-### Use:
+### Methods
  - For limited rotation servos, you set the position as a double from -1 to 1. This normally requires trial and error to find the correct position for a specific use case.
  - For continuous rotation servos, you set the power (speed) as a double from -1 to 1.
  - These are asynchronous (you set them and the code does not wait for them to get there or finish moving).
 ```java
-  // <variable_name>.setPosition(double position);
+  // Servo::setPosition(double position);
   servo.setPosition(1);
-  // <variable_name>.setPower(double power);
+  // CRServo::setPower(double power);
   crServo.setPower(1);
 ```
 
 # Motors
+ - Motors (Class `DcMotor`) are the most complicated so far since there are so many different modes a motor can be in. A DcMotor encompasses both tetrix encoder-less motors and the NeverRest or REV motors with built in encoders. When used with a tetrix motor, simply ignore anything related to encoders or position and the only available mode is `RUN_WITHOUT_ENCODER` since there is no encoder.
+
+### Declaration
+```java
+// private DcMotor <variable_name>;
+private DcMotor motor;
+
+...
+public void init() { ...
+```
+
+### Initialization
+```java
+public void init() {
+...
+  // <variable_name> = hardwareMap.dcMotor.get("<exact name on robot configuration>");
+  motor = hardwareMap.dcMotor.get("test servo");
+
+...
+}
+```
+
+
+### Methods
+```java
+// DcMotor::setPower(double power);
+motor.setPower(1);
+```
+ - Used to set the power or speed (see (Modes)[#modes]) of the motor. This is the simplest method to control a motor.
+
+```java
+// DcMotor::setMode(DcMotor.RunMode mode);
+motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+```
+ - Used to change the mode of a motor (see (Modes)[#modes]). This is often used during the init method to set the mode before the loop begins and this should not be run repeatedly within a loop unnecessarily.
+
+```java
+// DcMotor::getCurrentPosition();
+int encoderPosition = motor.getCurrentPosition();
+```
+ - Used to get the current encoder position (in encoder ticks) from the motor. The number of encoder ticks per rotation varies with the gear ratio, so the translation of this to any useful measurement must be experimentally determined. Note this gives whole number increments of encoder ticks, so this defines most of the accuracy of the motor.
+
+```java
+// DcMotor::setTargetPosition(int position);
+motor.setTargetPosition(1000 + motor.getCurrentPosition);
+```
+ - Used to set the target position only when in `RUN_TO_POSITION` mode and is ignored in any other mode. Note that this just defines the target position. The power must also be non-zero for the motor to move to this position. This is often used in conjunction with `motor.getCurrentPosition()` to move relative distances since zero position is reset whenever the robot restarts and is not a reliable reference point.
+
+### Modes
+ - `RUN_WITHOUT_ENCODER`: The simplest mode and does not require an encoder. In this mode, the `DcMotor::setPower(double power)` method directly sets the percent of possible power sent to the motor. However, you can still read encoder input by using `DcMotor::getCurrentPosition()`. 
+ - `RUN_WITH_ENCODER`: This mode regulates the speed of the motor using a default PID system (go google PID motor control if you're curious). In this mode, `motor.setPower(double power)` sets the speed-ish of the motor. It's not quite the speed since there are no consistent units, but instead of powering the motor directly, some of the power is reserved for if the motor is not moving quickly enough. This works well when motors must push harder if they encounter resistance or on large arms where advanced PID control is necessary (see the FTC docs on PID control in their SkyStone repository). 
+ - `RUN_TO_POSITION`: This mode also regulates the speed of the motor, but now we have full PID control since there is a target position. This is best where PID control is necessary and there's a target position. Fine-tuning of the PID constants can reduce or remove oscillation in a heavily-loaded motor. The motor will run at the speed (absolute value of the value sent to `motor.setPower(double power)` so the domain is essentially [0, 1] instead of [-1, 1]) given to the target encoder position set with `motor.setTargetPosition()`. It will also actively work to get to that exact encoder position if it cannot quite make it there which is a dangerous cause for motor barbecue. If a motor is left in this mode too long and the motor cannot reach the target position, it will heat up quickly. Do not leave motors in this mode with an unattainable target position for longer than necessary (but it does have its uses if used sparingly).
+
+
+
+
+
+
 
 
