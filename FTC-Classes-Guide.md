@@ -128,8 +128,8 @@ motor.setTargetPosition(1000 + motor.getCurrentPosition);
  - The IMU (Class `BNO055IMU`) is the integrated motion unit inside of the REV Expansion Hub. It is a gyroscope, accelerometer, and compass in one which allows it to be much more accurate. It internally combines these measurements and we just have to ask it where it is.
 ### Declaration
 ```java
-// public BNO055IMU <variable_name>;
-public BNO055IMU imu;
+// private BNO055IMU <variable_name>;
+private BNO055IMU imu;
 
 ...
 public void init() { ...
