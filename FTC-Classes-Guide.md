@@ -98,13 +98,13 @@ public void init() {
 // DcMotor::setPower(double power);
 motor.setPower(1);
 ```
- - Used to set the power or speed (see (Modes)[#modes]) of the motor. This is the simplest method to control a motor.
+ - Used to set the power or speed (see [Modes](#modes)) of the motor. This is the simplest method to control a motor.
 
 ```java
 // DcMotor::setMode(DcMotor.RunMode mode);
 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 ```
- - Used to change the mode of a motor (see (Modes)[#modes]). This is often used during the init method to set the mode before the loop begins and this should not be run repeatedly within a loop unnecessarily.
+ - Used to change the mode of a motor (see [Modes](#modes)). This is often used during the init method to set the mode before the loop begins and this should not be run repeatedly within a loop unnecessarily.
 
 ```java
 // DcMotor::getCurrentPosition();
