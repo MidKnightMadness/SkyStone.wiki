@@ -16,7 +16,7 @@ telemetry.addLine(String line);
 telemetry.addData(String caption, ?? data);
 ```
  - Used to add some value (it accepts many different types) with a caption to the telemetry buffer. Note that a colon and space are added between the caption and the value. This is often used to display raw data from sensors or motors for debugging.
-   - Ex: `telemetry.addData("Random number", 42);` --> `Random number: 42`
+   - Ex: `telemetry.addData("Random number: ", 42);` --> `Random number: 42`
 
 ```java
 telemetry.update();
