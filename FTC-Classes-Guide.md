@@ -33,7 +33,41 @@ telemetry.update();
 
 
 # Servos
+ - Servos (Class `Servo` or `CRServo`) can either be a 180, limited rotation servo or a continuous rotation servo. Normally, you declare a limited rotation servo (black head) as a `Servo` and a continuous rotation servo (white head) as a `CRServo`. REV Smart Robot Servos can be used as either and should be programmed according to their use case.
 
+### Property declaration:
+```java
+// private Servo <variable_name>;
+private Servo servo;
+// private CRServo <variable_name>;
+private CRServo crServo;
+
+...
+public void init() { ...
+```
+
+### Initialization:
+```java
+public void init() {
+...
+  // <variable_name> = hardwareMap.servo.get("<exact name on robot configuration>");
+  servo = hardwareMap.servo.get("test servo");
+  // <variable_name> = hardwareMap.crServo.get("<exact name on robot configuration>");
+  crServo = hardwareMap.crServo.get("test crservo");
+...
+}
+```
+
+### Use:
+ - For limited rotation servos, you set the position as a double from -1 to 1. This normally requires trial and error to find the correct position for a specific use case.
+ - For continuous rotation servos, you set the power (speed) as a double from -1 to 1.
+ - These are asynchronous (you set them and the code does not wait for them to get there or finish moving).
+```java
+  // <variable_name>.setPosition(double position);
+  servo.setPosition(1);
+  // <variable_name>.setPower(double power);
+  crServo.setPower(1);
+```
 
 # Motors
 
