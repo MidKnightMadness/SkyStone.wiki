@@ -3,6 +3,7 @@
  - [Gamepads](#gamepads)
  - [Servos](#servos)
  - [Motors](#motors)
+ - [IMU (Integrated Motion Unit)](#imu)
 
 # Telemetry
  - Telemetry (Class `Telemetry`) is used to output information to the driver station. When you add data or lines to telemetry, the data is not sent immediately to the driver station. Rather, all the added lines will be sent as one to the driver station when `telemetry.update()` is called. OpModes come with an instance of `Telemetry` as `telemetry`.
@@ -123,6 +124,56 @@ motor.setTargetPosition(1000 + motor.getCurrentPosition);
  - `RUN_WITH_ENCODER`: This mode regulates the speed of the motor using a default PID system (go google PID motor control if you're curious). In this mode, `motor.setPower(double power)` sets the speed-ish of the motor. It's not quite the speed since there are no consistent units, but instead of powering the motor directly, some of the power is reserved for if the motor is not moving quickly enough. This works well when motors must push harder if they encounter resistance or on large arms where advanced PID control is necessary (see the FTC docs on PID control in their SkyStone repository). 
  - `RUN_TO_POSITION`: This mode also regulates the speed of the motor, but now we have full PID control since there is a target position. This is best where PID control is necessary and there's a target position. Fine-tuning of the PID constants can reduce or remove oscillation in a heavily-loaded motor. The motor will run at the speed (absolute value of the value sent to `motor.setPower(double power)` so the domain is essentially [0, 1] instead of [-1, 1]) given to the target encoder position set with `motor.setTargetPosition()`. It will also actively work to get to that exact encoder position if it cannot quite make it there which is a dangerous cause for motor barbecue. If a motor is left in this mode too long and the motor cannot reach the target position, it will heat up quickly. Do not leave motors in this mode with an unattainable target position for longer than necessary (but it does have its uses if used sparingly).
 
+# IMU
+ - The IMU (Class `BNO055IMU`) is the integrated motion unit inside of the REV Expansion Hub. It is a gyroscope, accelerometer, and compass in one which allows it to be much more accurate. It internally combines these measurements and we just have to ask it where it is.
+### Declaration
+```java
+// public BNO055IMU <variable_name>;
+public BNO055IMU imu;
+
+...
+public void init() { ...
+```
+ - The IMU has a very different class name from every other piece of hardware we've worked with so far. I have no clue why it's so specific or what that stands for, but that is the class of an imu. Don't try to memorize it.
+
+### Initialization
+```java
+public void init() {
+...
+  // Create the parameters to pass set the angle unit of the IMU
+  BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
+  // Set the angle unit to degrees (instead of radians)
+  parameters.angleUnit            = BNO055IMU.AngleUnit.DEGREES;
+
+  // More advanced method of getting a hardware device from the hardwareMap:
+  // there is no shortcut for the IMU as in hardwareMap.servo.get or hardwareMap.dcMotor.get
+  // so we have to ask it for the hardware device named "imu" (or whatever's on the robot configuration)
+  // and tell it is a BNO055IMU (the .class is a reference to the class itself so the 
+  //   hardwareMap knows what it's getting for you
+  imu = hardwareMap.get(BNO055IMU.class, "imu");
+
+  // The IMU is special and requires extra initialization. 
+  // This is where we set the parameters we created above
+  imu.initialize(parameters);
+
+  // This tells the IMU to start processing the position.
+  // It takes an initial position and velocity as arguments for which we'll always 
+  //  pass empty Position and Velocity instances.
+  // The last parameter is the integration speed (in this case 50ms per update). That might be reducible for higher accuracy, but 50ms has seemed to work well in the past
+  imu.startAccelerationIntegration(new Position(), new Velocity(), 50);
+
+
+...
+}
+```
+ - This is much, much more complicated than initializing a motor or servo since the IMU is more complicated. Read the comments for information about each part of the initialization and know that this has to be done once and only once per OpMode that uses the IMU. If you get strange numbers for the angle, make sure you set the `AngleUnit` in the `BNO055IMU.Parameters` instance to `DEGREES`.
+
+### Methods
+```java
+  // imu.getAngularOrientation(AxesReference reference, AxesOrder order, AngleUnit angle unit);
+  imu.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.XYZ, AngleUnit.DEGREES).thirdAngle;
+```
+ - To read the IMU's orientation, you have to give it the axes reference (I don't remember what exactly this meant, clicking go to definition in Android Studio will give you a better explanation), the order of the axes (you will reference these as first, second, and third angle, so this determines which axes is first, second, and third when you reference it later), and the angle unit which should be the same as what you initialized the IMU with. To get an angle from this orientation, there are three properties `firstAngle`, `secondAngle`, and `thirdAngle`. Each of these is a `double` in the units specified giving the IMU's relative angle to where it was initialized. These are generally used as relative measurements based off of an initial measurement. Don't trust the initialization position to be consistent.
 
 
 
